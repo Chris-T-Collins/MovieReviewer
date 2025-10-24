@@ -1,0 +1,40 @@
+extends layout
+
+block hero
+  section.hero
+  .container.hero-inner.d-flex.flex-column.align-items-center.text-center
+    h1.display-5.fw-bold.mb-3 Discover Films Worth Your Time
+    p.lead.mb-4 From blockbusters to hidden gems — browse reviews and find your next watch.
+    form(action='/home', method='get', class='w-100 d-flex justify-content-center')
+      .input-group.input-group-lg(style='max-width:720px')
+        input.form-control(type='text', name='q', placeholder='Search by title or director', value=query)
+        button.btn.btn-accent(type='submit') Search
+
+
+block content
+  .row.gy-4
+    if movies.length
+      each m in movies
+        .col-12.col-md-6.col-lg-4
+          .card.h-100
+            .card-body
+              h4.card-title.mb-1= m.title
+              small.text-muted by #{m.director} • #{m.year}
+              .d-flex.align-items-center.justify-content-between.mt-3
+                .rating
+                  - const full = Math.round(m.rating || 0);
+                  - for (let i = 0; i < 5; i++) {
+                  if (i < full)
+                    i.fa.fa-star
+                  else
+                    i.fa.fa-star-o
+                  - }
+                small.text-muted #{(m.rating || 0).toFixed(1)} / 5
+              if m.reviews && m.reviews.length
+                p.mt-3.mb-0.text-muted= m.reviews[0].text.length > 110 ? m.reviews[0].text.substring(0,110) + '…' : m.reviews[0].text
+    else
+      .col-12
+        .card
+          .card-body
+            h4.mb-2 No results
+            p.text-muted Try a different search term.
