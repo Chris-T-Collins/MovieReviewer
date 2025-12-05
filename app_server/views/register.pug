@@ -6,25 +6,35 @@ block content
     p.text-muted.mb-4.text-center Create a new Movie Reviewer account
 
     .card.bg-dark.p-4.shadow-sm(style='max-width: 480px; width: 100%;')
-      form(action='/', method='get', role='form')
+      if message
+        .alert.alert-danger= message
+
+      form(action='/register', method='post', role='form')
         .mb-3
-          label.form-label(for='address') Address
-          input#address.form-control(name='address', placeholder='123 Any Street')
+          label.form-label(for='name') Name
+          input#name.form-control(
+            type='text',
+            name='name',
+            value=formData.name,
+            placeholder='Your name'
+            required
+          )
         .mb-3
           label.form-label(for='email') Email
-          input#email.form-control(type='email', name='email', placeholder='you@example.com' required)
-        .mb-3
-          label.form-label(for='username') Username
-          input#username.form-control(name='username', placeholder='your username' required)
-        .mb-3
-          label.form-label(for='fullname') Full name
-          input#fullname.form-control(name='fullname', placeholder='First Last')
-        .mb-3
-          label.form-label(for='phone') Phone
-          input#phone.form-control(name='phone', placeholder='+353')
+          input#email.form-control(
+            type='email',
+            name='email',
+            value=formData.email,
+            placeholder='you@example.com'
+            required
+          )
         .mb-3
           label.form-label(for='password') Password
-          input#password.form-control(type='password', name='password', required)
+          input#password.form-control(
+            type='password',
+            name='password',
+            required
+          )
 
         button.btn.btn-accent.w-100(type='submit') Register
 

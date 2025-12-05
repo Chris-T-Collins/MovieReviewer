@@ -4,6 +4,9 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const mongoose = require('mongoose');
+const cors = require('cors');
+const session = require('express-session');
+const passport = require('./app_server/config/passport');
 
 const app = express();
 
@@ -12,9 +15,12 @@ mongoose.connect(dbURI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.log('DB connection error:', err));
 
+
 require('./app_server/models/movie');
+require('./app_server/models/user');
 
 const indexRouter = require('./app_server/routes/index');
+const apiRouter = require('./app_api/routes/index');
 
 app.set('views', path.join(__dirname, 'app_server', 'views'));
 app.set('view engine', 'pug');
@@ -24,10 +30,26 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'app_public')));
 
+app.use(
+  session({
+    secret: 'movieReviewer',
+    resave: false,
+    saveUninitialized: false,
+  })
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use(cors({ origin: 'http://localhost:4200' }));
+
+app.use('/api', cors({ origin: 'http://localhost:4200' }), apiRouter);
 app.use('/', indexRouter);
 
 app.use((req, res, next) => next(createError(404)));
+
 app.use((err, req, res, next) => {
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
